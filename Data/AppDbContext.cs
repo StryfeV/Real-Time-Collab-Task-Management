@@ -4,6 +4,8 @@ using Course_Management_System.Models;
 
 namespace Course_Management_System.Data
 {
+  
+    /// Database context
     public class AppDbContext : IdentityDbContext<ApplicationUser>
     {
         public AppDbContext(DbContextOptions<AppDbContext> options)
@@ -11,12 +13,15 @@ namespace Course_Management_System.Data
         {
         }
 
+        // Task items table
         public DbSet<TaskItem> TaskItems { get; set; }
 
+        /// Seed initial data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
+            // Seed sample task
             modelBuilder.Entity<TaskItem>().HasData(
                 new TaskItem
                 {
