@@ -1,0 +1,88 @@
+﻿@model Course_Management_System.Models.TaskItem
+
+@{
+    ViewData["Title"] = "Create Task";
+}
+
+<div class="container mt-4">
+
+    <h2>Create Task</h2>
+
+    @* Task creation form *@
+    <div class="card p-4 mt-3">
+
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3">
+            </div>
+
+            @* Task title input *@
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            @* Task description input *@
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="3">
+                </textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            @* Assignee email input *@
+            <div class="mb-3">
+                <label asp-for="AssignedToEmail" class="form-label"></label>
+                <input asp-for="AssignedToEmail" class="form-control" />
+                <span asp-validation-for="AssignedToEmail" class="text-danger"></span>
+            </div>
+
+            @* Due date picker *@
+            <div class="mb-3">
+                <label asp-for="DueDateUtc" class="form-label">Due Date</label>
+                <input asp-for="DueDateUtc"
+                       type="date"
+                       class="form-control" />
+                <span asp-validation-for="DueDateUtc" class="text-danger"></span>
+            </div>
+
+            @* Priority dropdown *@
+            <div class="mb-3">
+                <label asp-for="Priority" class="form-label"></label>
+                <select asp-for="Priority" class="form-select">
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                </select>
+                <span asp-validation-for="Priority" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" class="form-select">
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Create Task
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

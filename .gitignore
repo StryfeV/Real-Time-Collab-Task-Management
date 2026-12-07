@@ -1,0 +1,18 @@
+# Build output
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Temporary project backups
+*.tmp
+
+# User-specific files
+*.rsuser
+
+# OS files
+.DS_Store
+Thumbs.db
