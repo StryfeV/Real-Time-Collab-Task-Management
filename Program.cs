@@ -3,6 +3,9 @@ using Course_Management_System.Models;
 using Course_Management_System.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.Google;
+using Course_Management_System.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +32,28 @@ builder.Services.AddSwaggerGen(options =>
         string.Equals(apiDescription.GroupName, documentName, StringComparison.OrdinalIgnoreCase));
 });
 
+//Authentication
+builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = GoogleDefaults.AuthenticationScheme;
+    })
+    .AddCookie()
+    .AddGoogle(options =>
+    {
+        options.ClientId = builder.Configuration["Authentication:Google:ClientId"]!;
+        options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]!;
+        options.Scope.Add("email");
+        options.Scope.Add("profile");
+    });
+
+//Authorization
+builder.Services.AddAuthorization();
+
+//SignalR
+builder.Services.AddSignalR();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -51,6 +76,8 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
+
 app.UseRouting();
 
 app.UseAuthentication();
@@ -58,13 +85,12 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
-app.MapControllers();
-app.MapHub<Course_Management_System.Hubs.TaskHub>("/taskHub");
-
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+app.MapControllers();
+app.MapHub<TaskHub>("/taskHub");
 
 app.Run();

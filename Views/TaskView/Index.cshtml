@@ -1,0 +1,142 @@
+﻿@model IEnumerable<Course_Management_System.Models.TaskItem>
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Tasks";
+    // Get current user's email for authorization checks
+    var currentEmail = User.FindFirstValue(ClaimTypes.Email)
+        ?? User.Identity?.Name ?? "";
+}
+
+<div class="container mt-4">
+
+    @* Dashboard header with user info and create button *@
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Task Dashboard</h2>
+            <p class="text-muted">Manage and track your tasks.</p>
+            <p class="text-muted">
+                Signed in as: <strong>@User.FindFirst(ClaimTypes.Email)?.Value</strong>
+            </p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">Create Task</a>
+    </div>
+
+    @* Statistics cards *@
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card p-3">
+                <h6>Total Tasks</h6>
+                <h3>@ViewBag.TotalTasks</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card p-3">
+                <h6>Pending</h6>
+                <h3>@ViewBag.PendingTasks</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card p-3">
+                <h6>In Progress</h6>
+                <h3>@ViewBag.InProgressTasks</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card p-3">
+                <h6>Completed</h6>
+                <h3>@ViewBag.CompletedTasks</h3>
+            </div>
+        </div>
+    </div>
+
+    @* Overdue tasks alert *@
+    <div class="card p-3 mb-4">
+        <h5>Overdue Tasks: @ViewBag.OverdueTasks</h5>
+    </div>
+
+    <h4 class="mb-3">All Tasks</h4>
+
+    @* Task list table *@
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Created By</th>
+                    <th>Assigned To</th>
+                    <th>Priority</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="tasksTableBody">
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">
+                            No tasks available.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var task in Model)
+                    {
+                        <tr data-task-id="@task.Id">
+                            <td>@task.Title</td>
+                            <td>@task.Description</td>
+                            <td>@task.CreatedByEmail</td>
+                            <td>@task.AssignedToEmail</td>
+                            <td>@task.Priority</td>
+                            <td>@task.DueDateUtc.ToString("MMM dd, yyyy")</td>
+                            <td>@task.Status</td>
+                            <td>
+                                <a asp-action="Details"
+                                   asp-route-id="@task.Id"
+                                   class="btn btn-sm btn-info mb-1">
+                                    Details
+                                </a>
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@task.Id"
+                                   class="btn btn-sm btn-warning mb-1">
+                                    Edit
+                                </a>
+
+                                @if (string.Equals(task.CreatedByEmail,
+                                    currentEmail,
+                                    StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <form asp-action="Delete"
+                                          asp-route-id="@task.Id"
+                                          method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Delete this task?');">
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-danger mb-1">
+                                            Delete
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/10.0.15/signalr.min.js"></script>
+    <script src="~/js/taskHub.js"></script>
+}

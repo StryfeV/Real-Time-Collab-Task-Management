@@ -1,0 +1,59 @@
+﻿@model Course_Management_System.Models.TaskItem
+
+@{
+    ViewData["Title"] = "Task Details";
+}
+
+<div class="container mt-4">
+
+    <h2>Task Details</h2>
+
+    <div class="card p-4 mt-3">
+
+        <h4>@Model.Title</h4>
+
+        <hr />
+
+        <dl class="row">
+
+            <dt class="col-sm-3">Description</dt>
+            <dd class="col-sm-9">@Model.Description</dd>
+
+            <dt class="col-sm-3">Created By</dt>
+            <dd class="col-sm-9">@Model.CreatedByEmail</dd>
+
+            <dt class="col-sm-3">Assigned To</dt>
+            <dd class="col-sm-9">@Model.AssignedToEmail</dd>
+
+            <dt class="col-sm-3">Created Date</dt>
+            <dd class="col-sm-9">
+                @Model.CreatedAtUtc.ToString("MMM dd, yyyy")
+            </dd>
+
+            <dt class="col-sm-3">Due Date</dt>
+            <dd class="col-sm-9">
+                @Model.DueDateUtc.ToString("MMM dd, yyyy")
+            </dd>
+
+            <dt class="col-sm-3">Priority</dt>
+            <dd class="col-sm-9">@Model.Priority</dd>
+
+            <dt class="col-sm-3">Status</dt>
+            <dd class="col-sm-9">@Model.Status</dd>
+
+        </dl>
+
+        <div class="mt-3">
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-warning">
+                Edit
+            </a>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Back to Tasks
+            </a>
+        </div>
+
+    </div>
+</div>
